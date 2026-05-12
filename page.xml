@@ -1,0 +1,103 @@
+<w2:container xmlns:w2="http://www.inswave.com/websquare">
+
+    <!-- ================= 조건 1 : 날짜 ================= -->
+    <w2:groupbox label="조건1. 날짜">
+        <w2:radiobutton id="rdDateType" value="MONTH"
+            items="[
+              {id:'MONTH', label:'당월'},
+              {id:'M3', label:'직전3개월'},
+              {id:'M6', label:'직전6개월'},
+              {id:'CUSTOM', label:'직접입력'}
+            ]"
+            onchanged="onDateTypeChange"/>
+
+        <w2:container id="grpDateCustom" visible="false">
+            <w2:inputCalendar id="calStartDate"/>
+            <w2:inputCalendar id="calEndDate"/>
+        </w2:container>
+    </w2:groupbox>
+
+    <!-- ================= 조건 2 : 조직 ================= -->
+    <w2:groupbox label="조건2. 조직">
+        <w2:selectbox id="selOrgType"
+            items="[
+              {id:'AREA', label:'지역단'},
+              {id:'BRANCH', label:'지점'},
+              {id:'OFFICE', label:'지사'},
+              {id:'PERSON', label:'사람'}
+            ]"
+            onchanged="onOrgTypeChange"/>
+
+        <!-- 지역단 -->
+        <w2:checkcombobox id="ccArea" visible="false"/>
+
+        <!-- 지점 -->
+        <w2:container id="grpBranch" visible="false">
+            <w2:selectbox id="selArea"/>
+            <w2:checkcombobox id="ccBranch"/>
+        </w2:container>
+
+        <!-- 지사 -->
+        <w2:inputbox id="inpOffice" visible="false"/>
+
+        <!-- 사람 -->
+        <w2:inputbox id="inpPerson" visible="false"/>
+    </w2:groupbox>
+
+    <!-- ================= 조건 3 : 산출항목 ================= -->
+    <w2:groupbox label="조건3. 산출항목">
+        <w2:checkcombobox id="ccCalcItem"
+            items="[
+              {id:'RUN', label:'가동'},
+              {id:'COUNT', label:'건수'},
+              {id:'MONTH_START', label:'월초'},
+              {id:'CONVERT', label:'환산'},
+              {id:'KEEP', label:'유지기간'},
+              {id:'PAY', label:'납입기간'}
+            ]"
+            onchanged="onCalcItemChange"/>
+
+        <w2:inputbox id="inpCount" visible="false" placeholder="건수 입력"/>
+        <w2:inputbox id="inpMonthAmount" visible="false" placeholder="월초 금액"/>
+        <w2:inputbox id="inpConvertAmount" visible="false" placeholder="환산 금액"/>
+
+        <!-- 유지기간 -->
+        <w2:container id="grpKeep" visible="false">
+            <w2:radiobutton id="rdKeepDate"
+                items="[
+                  {id:'MONTH', label:'당월'},
+                  {id:'M3', label:'직전3개월'},
+                  {id:'M6', label:'직전6개월'},
+                  {id:'CUSTOM', label:'직접입력'}
+                ]"
+                onchanged="onKeepDateChange"/>
+            <w2:container id="grpKeepCustom" visible="false">
+                <w2:inputCalendar id="calKeepStart"/>
+                <w2:inputCalendar id="calKeepEnd"/>
+            </w2:container>
+        </w2:container>
+
+        <!-- 납입기간 -->
+        <w2:container id="grpPay" visible="false">
+            <w2:radiobutton id="rdPayDate"
+                items="[
+                  {id:'MONTH', label:'당월'},
+                  {id:'M3', label:'직전3개월'},
+                  {id:'M6', label:'직접입력'},
+                  {id:'CUSTOM', label:'직접입력'}
+                ]"
+                onchanged="onPayDateChange"/>
+            <w2:container id="grpPayCustom" visible="false">
+                <w2:inputCalendar id="calPayStart"/>
+                <w2:inputCalendar id="calPayEnd"/>
+            </w2:container>
+        </w2:container>
+    </w2:groupbox>
+
+    <!-- ================= 조건입력 ================= -->
+    <w2:groupbox label="조건입력">
+        <w2:trigger id="btnApplyCondition" label="조건입력" onclick="applyCondition"/>
+        <w2:inputbox id="inpConditionResult" readonly="true" multiline="true"/>
+    </w2:groupbox>
+
+</w2:container>

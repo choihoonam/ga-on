@@ -1,0 +1,230 @@
+<head>
+    <w2:type>COMPONENT</w2:type>
+    <w2:buildDate/>
+    <xf:model>
+        <xf:instance>
+            <data xmlns=""/>
+        </xf:instance>
+        <w2:dataCollection baseNode="map">
+        </w2:dataCollection>
+    </xf:model>
+    <script type="text/javascript" lazy="false"><![CDATA[
+        scwin.onpageload = function() {
+            // 페이지 진입 시 저장된 데이터 불러오기
+            scwin.loadConditionData();
+        };
+
+        /**
+         * 날짜 포맷 변환 (YYYYMMDD)
+         */
+        scwin.formatDate = function(date) {
+            var y = date.getFullYear();
+            var m = (date.getMonth() + 1).toString().padStart(2, '0');
+            var d = date.getDate().toString().padStart(2, '0');
+            return y + m + d;
+        };
+
+        // 조건1: 라디오 변경 이벤트
+        scwin.rad_date_range_onviewchange = function(info) {
+            scwin.updateDateRange(info.newValue);
+        };
+
+        // 날짜 계산 공통 로직
+        scwin.updateDateRange = function(val) {
+            var isManual = (val === "manual");
+            cal_start.setDisabled(!isManual);
+            cal_end.setDisabled(!isManual);
+
+            if (isManual) return;
+
+            var now = new Date();
+            var year = now.getFullYear();
+            var month = now.getMonth();
+            var startDate, endDate;
+
+            if (val === "thisMonth") {
+                startDate = new Date(year, month, 1);
+                endDate = now;
+            } else if (val === "lastMonth") {
+                startDate = new Date(year, month - 1, 1);
+                endDate = new Date(year, month, 0);
+            } else if (val === "last3Months") {
+                startDate = new Date(year, month - 3, 1);
+                endDate = new Date(year, month, 0);
+            }
+
+            cal_start.setValue(scwin.formatDate(startDate));
+            cal_end.setValue(scwin.formatDate(endDate));
+        };
+
+        // 조건4: 체크박스 클릭 시 인풋 활성화 제어
+        scwin.chk_item_oncheckboxclick = function(index, checked, value) {
+            if (value === "cnt") ibx_cnt.setDisabled(!checked);
+            if (value === "issue") ibx_issue.setDisabled(!checked);
+            if (value === "perf") ibx_perf.setDisabled(!checked);
+        };
+
+        /**
+         * 데이터 저장 로직 (LocalStorage)
+         */
+        scwin.saveConditionData = function() {
+            var data = {
+                dateRange: rad_date_range.getValue(),
+                startDate: cal_start.getValue(),
+                endDate: cal_end.getValue(),
+                opStatus: rad_op_status.getValue(),
+                products: chk_products.getValue(),
+                items: chk_items.getValue(),
+                valCnt: ibx_cnt.getValue(),
+                valIssue: ibx_issue.getValue(),
+                valPerf: ibx_perf.getValue(),
+                target: rad_target.getValue()
+            };
+            localStorage.setItem("ws_search_condition", JSON.stringify(data));
+        };
+
+        /**
+         * 데이터 불러오기 로직
+         */
+        scwin.loadConditionData = function() {
+            var saved = localStorage.getItem("ws_search_condition");
+            if (!saved) {
+                rad_date_range.setSelectedIndex(0); // 데이터 없으면 기본값
+                return;
+            }
+
+            var data = JSON.parse(saved);
+
+            // 값 복원
+            rad_date_range.setValue(data.dateRange);
+            scwin.updateDateRange(data.dateRange); // 활성화 여부 및 날짜 세팅
+            
+            // 직접입력일 경우 저장된 날짜를 덮어씌움
+            if (data.dateRange === "manual") {
+                cal_start.setValue(data.startDate);
+                cal_end.setValue(data.endDate);
+            }
+
+            rad_op_status.setValue(data.opStatus);
+            chk_products.setValue(data.products);
+            chk_items.setValue(data.items);
+            
+            // 산출항목 인풋박스 복원 및 활성화 상태 동기화
+            ibx_cnt.setValue(data.valCnt);
+            ibx_issue.setValue(data.valIssue);
+            ibx_perf.setValue(data.valPerf);
+            
+            var itemArr = data.items.split(",");
+            ibx_cnt.setDisabled(itemArr.indexOf("cnt") === -1);
+            ibx_issue.setDisabled(itemArr.indexOf("issue") === -1);
+            ibx_perf.setDisabled(itemArr.indexOf("perf") === -1);
+
+            rad_target.setValue(data.target);
+        };
+
+        // 조건입력 버튼 클릭
+        scwin.btn_generate_onclick = function(e) {
+            var opStatus = rad_op_status.getValue();
+            var checkedItems = chk_items.getValue();
+            
+            if (opStatus === "none" && checkedItems === "") {
+                alert("가동여부가 선택안함일 때 산출항목을 한개 이상 선택해야 합니다.");
+                return;
+            }
+
+            // 로컬스토리지 저장 실행
+            scwin.saveConditionData();
+
+            // 텍스트 조합 및 표시
+            var sDate = cal_start.getValue();
+            var eDate = cal_end.getValue();
+            var products = chk_products.getText(" ");
+            var target = rad_target.getText();
+            
+            var itemText = "";
+            if (chk_items.getSelectedIndex().indexOf(0) !== -1) itemText += "계약건수 " + (ibx_cnt.getValue() || "0") + "건 ";
+            if (chk_items.getSelectedIndex().indexOf(1) !== -1) itemText += "청약서 발행건수 " + (ibx_issue.getValue() || "0") + "건 ";
+            if (chk_items.getSelectedIndex().indexOf(2) !== -1) itemText += "업적 " + (ibx_perf.getValue() || "0") + "원 ";
+
+            var result = sDate.substring(0,4) + "년 " + sDate.substring(4,6) + "월 " + sDate.substring(6,8) + "일부터 " 
+                       + eDate.substring(0,4) + "년 " + eDate.substring(4,6) + "월 " + eDate.substring(6,8) + "일까지 "
+                       + (products ? products + "상품 " : "") + itemText + target;
+
+            ibx_result.setValue(result.trim());
+            alert("조건이 저장되었습니다.");
+        };
+    ]]></script>
+</head>
+<body ev:onpageload="scwin.onpageload">
+    <xf:group style="padding:20px;">
+        <xf:group style="margin-bottom:10px;">
+            <w2:textbox label="기준일 : " style="display:inline-block;width:100px;"/>
+            <xf:select1 id="rad_date_range" appearance="full" direction="horizontal" 
+                ev:onviewchange="scwin.rad_date_range_onviewchange" style="display:inline-block;margin-right:10px;">
+                <xf:choices>
+                    <xf:item><xf:label>이번달</xf:label><xf:value>thisMonth</xf:value></xf:item>
+                    <xf:item><xf:label>지난달</xf:label><xf:value>lastMonth</xf:value></xf:item>
+                    <xf:item><xf:label>직전3개월</xf:label><xf:value>last3Months</xf:value></xf:item>
+                    <xf:item><xf:label>직접입력</xf:label><xf:value>manual</xf:value></xf:item>
+                </xf:choices>
+            </xf:select1>
+            <w2:inputCalendar id="cal_start" style="width:120px;" renderType="component" disabled="true"></w2:inputCalendar>
+            <w2:inputCalendar id="cal_end" style="width:120px;" renderType="component" disabled="true"></w2:inputCalendar>
+        </xf:group>
+
+        <xf:group style="margin-bottom:10px;">
+            <w2:textbox label="가동여부 : " style="display:inline-block;width:100px;"/>
+            <xf:select1 id="rad_op_status" appearance="full" direction="horizontal" style="display:inline-block;">
+                <xf:choices>
+                    <xf:item><xf:label>선택안함</xf:label><xf:value>none</xf:value></xf:item>
+                    <xf:item><xf:label>가동</xf:label><xf:value>on</xf:value></xf:item>
+                    <xf:item><xf:label>미가동</xf:label><xf:value>off</xf:value></xf:item>
+                </xf:choices>
+            </xf:select1>
+        </xf:group>
+
+        <xf:group style="margin-bottom:10px;">
+            <w2:textbox label="상품 : " style="display:inline-block;width:100px;"/>
+            <xf:select id="chk_products" appearance="full" direction="horizontal" style="display:inline-block;">
+                <xf:choices>
+                    <xf:item><xf:label>보증</xf:label><xf:value>p1</xf:value></xf:item>
+                    <xf:item><xf:label>순수1</xf:label><xf:value>p2</xf:value></xf:item>
+                    <xf:item><xf:label>순수2</xf:label><xf:value>p3</xf:value></xf:item>
+                </xf:choices>
+            </xf:select>
+        </xf:group>
+
+        <xf:group style="margin-bottom:10px;">
+            <w2:textbox label="산출항목 : " style="display:inline-block;width:100px;"/>
+            <xf:select id="chk_items" appearance="full" direction="horizontal" ev:oncheckboxclick="scwin.chk_item_oncheckboxclick" style="display:inline-block;">
+                <xf:choices>
+                    <xf:item><xf:label>계약건수</xf:label><xf:value>cnt</xf:value></xf:item>
+                    <xf:item><xf:label>청약서 발행건수</xf:label><xf:value>issue</xf:value></xf:item>
+                    <xf:item><xf:label>업적</xf:label><xf:value>perf</xf:value></xf:item>
+                </xf:choices>
+            </xf:select>
+            <xf:input id="ibx_cnt" style="width:50px;" disabled="true" placeholder="건수"></xf:input>
+            <xf:input id="ibx_issue" style="width:50px;" disabled="true" placeholder="건수"></xf:input>
+            <xf:input id="ibx_perf" style="width:80px;" disabled="true" placeholder="금액"></xf:input>
+        </xf:group>
+
+        <xf:group style="margin-bottom:10px;">
+            <w2:textbox label="대상 : " style="display:inline-block;width:100px;"/>
+            <xf:select1 id="rad_target" appearance="full" direction="horizontal" style="display:inline-block;">
+                <xf:choices>
+                    <xf:item><xf:label>지사</xf:label><xf:value>branch</xf:value></xf:item>
+                    <xf:item><xf:label>설계사</xf:label><xf:value>agent</xf:value></xf:item>
+                </xf:choices>
+            </xf:select1>
+        </xf:group>
+
+        <hr style="margin:20px 0;"/>
+
+        <xf:group>
+            <w2:trigger id="btn_generate" type="button" style="width: 100px;height: 30px;" ev:onclick="scwin.btn_generate_onclick">
+                <xf:label>조건입력</xf:label>
+            </w2:trigger>
+            <xf:input id="ibx_result" style="width:80%;height:30px;margin-left:10px;" placeholder="결과가 여기에 표시됩니다."></xf:input>
+        </xf:group>
+    </xf:group>
+</body>

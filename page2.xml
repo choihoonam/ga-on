@@ -1,0 +1,70 @@
+<xf:group id="grp_condition" style="padding:10px;">
+    <xf:group id="grp_cond1" style="margin-bottom:10px;">
+        <w2:textbox label="조건 1 (날짜): " style="display:inline-block;width:100px;"></w2:textbox>
+        <xf:select1 id="rad_date" appearance="full" cols="" rows="1" selectedIndex="0" 
+            ev:onviewchange="scwin.rad_date_onviewchange" style="display:inline-block;">
+            <xf:choices>
+                <xf:item><xf:label>당월</xf:label><xf:value>curr</xf:value></xf:item>
+                <xf:item><xf:label>직전3개월</xf:label><xf:value>3month</xf:value></xf:item>
+                <xf:item><xf:label>직전6개월</xf:label><xf:value>6month</xf:value></xf:item>
+                <xf:item><xf:label>직접입력</xf:label><xf:value>manual</xf:value></xf:item>
+            </xf:choices>
+        </xf:select1>
+        <xf:group id="grp_date_manual" style="display:none; margin-left:10px;">
+            <w2:inputCalendar id="cal_start" renderType="component"></w2:inputCalendar>
+            <w2:textbox label="~"></w2:textbox>
+            <w2:inputCalendar id="cal_end" renderType="component"></w2:inputCalendar>
+        </xf:group>
+    </xf:group>
+
+    <xf:group id="grp_cond2" style="margin-bottom:10px;">
+        <w2:textbox label="조건 2 (조직): " style="display:inline-block;width:100px;"></w2:textbox>
+        <xf:select1 id="sel_org" allOption="" appearance="minimal" chooseOption="true" chooseOptionLabel="선택하세요" 
+            ev:onviewchange="scwin.sel_org_onviewchange" style="width:120px;">
+            <xf:choices>
+                <xf:item><xf:label>지역단</xf:label><xf:value>ORG01</xf:value></xf:item>
+                <xf:item><xf:label>지점</xf:label><xf:value>ORG02</xf:value></xf:item>
+                <xf:item><xf:label>지사</xf:label><xf:value>ORG03</xf:value></xf:item>
+                <xf:item><xf:label>사람</xf:label><xf:value>ORG04</xf:value></xf:item>
+            </xf:choices>
+        </xf:select1>
+        
+        <w2:checkcombobox id="ccb_region" style="display:none; width:150px;"></w2:checkcombobox> <xf:select1 id="sel_region_sub" style="display:none; width:120px;"></xf:select1> <w2:checkcombobox id="ccb_branch" style="display:none; width:150px;"></w2:checkcombobox> <xf:input id="ibx_office" style="display:none; width:150px;" placeholder="지사 입력"></xf:input>
+        <xf:input id="ibx_person" style="display:none; width:150px;" placeholder="이름 입력"></xf:input>
+    </xf:group>
+
+    <xf:group id="grp_cond3" style="margin-bottom:10px;">
+        <w2:textbox label="조건 3 (항목): " style="display:inline-block;width:100px;"></w2:textbox>
+        <w2:checkcombobox id="ccb_items" ev:onviewchange="scwin.ccb_items_onviewchange" style="width:200px;">
+            <xf:choices>
+                <xf:item><xf:label>가동</xf:label><xf:value>item01</xf:value></xf:item>
+                <xf:item><xf:label>건수</xf:label><xf:value>item02</xf:value></xf:item>
+                <xf:item><xf:label>월초</xf:label><xf:value>item03</xf:value></xf:item>
+                <xf:item><xf:label>환산</xf:label><xf:value>item04</xf:value></xf:item>
+                <xf:item><xf:label>유지기간</xf:label><xf:value>item05</xf:value></xf:item>
+                <xf:item><xf:label>납입기간</xf:label><xf:value>item06</xf:value></xf:item>
+            </xf:choices>
+        </w2:checkcombobox>
+        
+        <xf:group id="grp_item_sub" style="margin-top:5px; margin-left:100px;">
+            <xf:input id="ibx_count" style="display:none;" placeholder="건수 입력"></xf:input>
+            <xf:input id="ibx_amt_start" style="display:none;" placeholder="월초 금액"></xf:input>
+            <xf:input id="ibx_amt_conv" style="display:none;" placeholder="환산 금액"></xf:input>
+            
+            <xf:group id="grp_keep_date" style="display:none;">
+                <w2:textbox label="[유지기간]"></w2:textbox>
+                <xf:select1 id="rad_keep" appearance="full" ev:onviewchange="scwin.rad_date_manual_logic" ref="manual_keep">
+                    <xf:choices>
+                        <xf:item><xf:label>당월</xf:label><xf:value>curr</xf:value></xf:item>
+                        <xf:item><xf:label>직접입력</xf:label><xf:value>manual</xf:value></xf:item>
+                    </xf:choices>
+                </xf:select1>
+                <w2:inputCalendar id="cal_keep_s" style="display:none;"></w2:inputCalendar>
+            </xf:group>
+        </xf:group>
+    </xf:group>
+
+    <hr/>
+    <w2:trigger id="btn_apply" type="button" label="조건입력" ev:onclick="scwin.btn_apply_onclick" style="width:100px; height:30px;"></w2:trigger>
+    <xf:input id="ibx_result" style="width:100%; margin-top:10px;" readOnly="true"></xf:input>
+</xf:group>

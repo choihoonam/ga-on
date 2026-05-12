@@ -1,0 +1,13 @@
+<w2:page xmlns:w2="http://www.inswave.com/websquare" style="width:100%; height:100%;">
+
+    <w2:script><![CDATA[
+        function page_onload() {
+            mockStreamTest();
+        }
+    ]]></w2:script>
+
+    <w2:html id="mdView"
+        class="markdown-body"
+        style="padding:20px; overflow:auto; background:#fff; height:100%;"></w2:html>
+
+</w2:page>

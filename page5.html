@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      .highlight {
+        /* 노란색 형광펜 느낌 (색상과 높이 조절 가능) */
+        background: linear-gradient(
+          to top,
+          rgba(255, 255, 0, 0.5) 40%,
+          transparent 40%
+        );
+        display: inline;
+      }
+      .hand-drawn {
+        /* background-color: #afffba; */
+        /* background-color: rgba(255, 235, 59, 0.6); */
+        /* background-color: rgba(255, 128, 171, 0.4); */
+        /* background-color: rgba(128, 222, 234, 0.5); */
+        background-color: rgba(185, 246, 202, 0.6);
+        border-radius: 2px 8px 5px 4px;
+        padding: 2px 4px;
+        display: inline-block;
+        transform: rotate(-0.5deg); /* 아주 살짝 기울여서 손맛 추가 */
+      }
+      .animate-highlight {
+        background: linear-gradient(to right, #ffcfdf 50%, transparent 50%);
+        background-size: 200% 100%;
+        background-position: 100% 0;
+        transition: background-position 0.5s ease-out;
+      }
+
+      .animate-highlight:hover {
+        background-position: 0 0; /* 마우스를 올리거나 특정 조건에서 선이 그어짐 */
+      }
+    </style>
+  </head>
+  <body>
+    <p class="highlight">텍스트</p>
+    <p class="hand-drawn">텍스트</p>
+    <p class="animate-highlight">텍스트</p>
+  </body>
+</html>
